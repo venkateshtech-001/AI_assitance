@@ -12,9 +12,47 @@ gemini = genai.Client(api_key=GEMINI_API_KEY)
 tavily = TavilyClient(api_key=TAVILY_API_KEY)
 MODEL = "gemini-3.1-flash-lite"
 
+
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
 def search_web(question):
-    response = tavily.search(question, max_results=5)
-    return response["results"]
+
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    yesterday = today - timedelta(days=1)
+
+    question_lower = question.lower()
+
+    # Special search for yesterday's current affairs
+    if "current affairs" in question_lower and "yesterday" in question_lower:
+
+        target_date = yesterday.strftime("%d %B %Y")
+
+        query = (
+            f"India yesterday current affairs major news headlines "
+            f"national international politics economy science sports "
+            f"on {target_date}"
+        )
+
+        response = tavily.search(
+            query=query,
+            topic="news",
+            search_depth="advanced",
+            start_date=yesterday.isoformat(),
+            end_date=today.isoformat(),
+            max_results=10,
+            include_raw_content=True
+        )
+
+    # General search for other questions
+    else:
+        response = tavily.search(
+            query=question,
+            search_depth="advanced",
+            max_results=5
+        )
+
+    return response.get("results", [])
 
 def write_answer(question, results):
     notes = ""
