@@ -54,16 +54,57 @@ def search_web(question):
 
     return response.get("results", [])
 
+
 def write_answer(question, results):
+
+    if not results:
+        return "No relevant news articles were found. Please try again."
+
     notes = ""
+
     for number, result in enumerate(results, start=1):
-        notes += f"[{number}] {result['title']}\n{result['content']}\n\n"
-    prompt = f"""You are a helpful research assistant.
-Answer the question using only the notes below.
-Use simple English. After each fact, add its source number, like [1].
-If the notes do not have the answer, say so.
+
+        title = result.get("title", "Unknown title")
+        content = result.get("raw_content") or result.get("content", "")
+        url = result.get("url", "No URL available")
+        published = result.get("published_date", "Date not available")
+
+        notes += f"""
+Source [{number}]
+Title: {title}
+Published: {published}
+Content: {content}
+URL: {url}
+
+"""
+
+    prompt = f"""
+You are an accurate AI current affairs assistant.
+
+Answer the user's question using the supplied news sources.
+
+Rules:
+1. Use only information supported by the sources.
+2. Do not invent news or events.
+3. Prioritize articles published on the requested date.
+4. Organize news into national, international,
+   economy, science and technology, and sports.
+5. Explain each important news item in simple English.
+6. Include the source URL for each news item.
+7. If the sources are insufficient, clearly say so.
 
 Question: {question}
+
+News sources:
+{notes}
+"""
+
+    response = gemini.interactions.create(
+        model=MODEL,
+        input=prompt
+    )
+
+    return response.output_text
 
 Notes:
 {notes}"""
