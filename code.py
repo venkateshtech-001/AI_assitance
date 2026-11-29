@@ -32,19 +32,28 @@ Notes:
     response = gemini.interactions.create(model=MODEL, input=prompt)
     return response.output_text
 
-print("Research Assistant (type 'quit' to stop)")
-while True:
-    question = input("\nYour question: ").strip()
-    if question.lower() == "quit":
-        print("Goodbye!")
-        break
-    if question == "":
-        continue
-    try:
-        print("Searching the web...")
-        results = search_web(question)
-        print("Writing the answer...")
-        answer = write_answer(question, results)
-        print("\nANSWER:\n" + answer)
-    except Exception as error:
-        print("Something went wrong:", error)
+if __name__ == "__main__":
+
+    print("Research Assistant (type 'quit' to stop)")
+
+    while True:
+        question = input("\nYour question: ").strip()
+
+        if question.lower() == "quit":
+            print("Goodbye!")
+            break
+
+        if question == "":
+            continue
+
+        try:
+            print("Searching the web...")
+            results = search_web(question)
+
+            print("Writing the answer...")
+            answer = write_answer(question, results)
+
+            print("\nANSWER:\n" + answer)
+
+        except Exception as error:
+            print("Something went wrong:", error)
