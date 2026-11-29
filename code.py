@@ -106,10 +106,7 @@ News sources:
 
     return response.output_text
 
-Notes:
-{notes}"""
-    response = gemini.interactions.create(model=MODEL, input=prompt)
-    return response.output_text
+
 
 if __name__ == "__main__":
 
